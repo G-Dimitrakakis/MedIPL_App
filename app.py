@@ -10,6 +10,7 @@ app.py — MedIPL Streamlit Application v2
   - Βελτιωμένα χρώματα UI
 """
 
+from pathlib import Path
 import numpy as np
 import streamlit as st
 from streamlit_cropper import st_cropper
@@ -41,6 +42,15 @@ with open("style.css", encoding="utf-8") as f:
     st.markdown(f"<style>{f.read()}</style>", unsafe_allow_html=True)
 
 
+# ── Demo images ───────────────────────────────────────────────────────────────
+DEMO_DIR = Path(__file__).parent / "demo_images"
+DEMO_IMAGES = {
+    "Lung CT (axial)":     "ct_lungs.jpg",
+    "Head MRI (sagittal)": "mri_head_sagittal.jpg",
+    "Brain MRI (axial)":   "mri_brain_axial.jpg",
+}
+
+
 # ── Session State ─────────────────────────────────────────────────────────────
 def _init_state():
     defaults = {
@@ -68,20 +78,30 @@ with st.sidebar:
     st.divider()
 
     st.markdown("### 📂 Image")
-    uploaded = st.file_uploader(
-        "BMP · PNG · JPG · DICOM",
-        type=["bmp","png","jpg","jpeg","dcm"],
-        label_visibility="collapsed",
-    )
-    if uploaded is not None:
-    # Έλεγχος αν η εικόνα είναι όντως νέα
-        if "last_uploaded_name" not in st.session_state or st.session_state.last_uploaded_name != uploaded.name:
-            img = load_image(uploaded)
+    source = st.radio("Image source", ["Upload", "Demo"],
+                      horizontal=True, label_visibility="collapsed")
+
+    if source == "Upload":
+        image_file = st.file_uploader(
+            "BMP · PNG · JPG · DICOM",
+            type=["bmp","png","jpg","jpeg","dcm"],
+            label_visibility="collapsed",
+        )
+    else:
+        choice = st.selectbox("Demo image", list(DEMO_IMAGES), index=None,
+                              placeholder="Choose a demo image...")
+        image_file = DEMO_DIR / DEMO_IMAGES[choice] if choice else None
+
+    if image_file is not None:
+        # Έλεγχος αν η εικόνα είναι όντως νέα
+        image_key = f"{source}:{image_file.name}"
+        if st.session_state.get("last_image_key") != image_key:
+            img = load_image(image_file)
             if img is not None:
                 st.session_state.original_image = img
-                st.session_state.last_uploaded_name = uploaded.name
+                st.session_state.last_image_key = image_key
                 # Reset μόνο όταν μπαίνει ΚΑΙΝΟΥΡΓΙΑ εικόνα
-                for k in ("win_processed","hist_processed","spat_processed","freq_processed"):
+                for k in ("win_processed","hist_processed","spat_processed","freq_processed","last_sinogram"):
                     st.session_state[k] = None
                 st.rerun()
 
