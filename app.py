@@ -45,9 +45,9 @@ with open("style.css", encoding="utf-8") as f:
 # ── Demo images ───────────────────────────────────────────────────────────────
 DEMO_DIR = Path(__file__).parent / "demo_images"
 DEMO_IMAGES = {
-    "Lung CT (axial)":     "ct_lungs.jpg",
-    "Head MRI (sagittal)": "mri_head_sagittal.jpg",
-    "Brain MRI (axial)":   "mri_brain_axial.jpg",
+    "Lung CT (axial)":     "lungs.bmp",
+    "Head MRI (sagittal)": "head.bmp",
+    "Brain MRI (axial)":   "brain_CT.bmp",
 }
 
 
